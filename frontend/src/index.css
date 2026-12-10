@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+
+/* Cấu hình Tailwind CSS v4.
+   Màu, font, cỡ chữ theo Figma sẽ được bổ sung ở Design System (BKHNK-61). */
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --color-page: #faf8f6;
+  --color-forest: #254338;
+  --color-ink: #263f34;
+  --color-muted: #6c756b;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  @apply bg-page font-sans text-ink;
+}
