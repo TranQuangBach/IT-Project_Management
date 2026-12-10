@@ -22,4 +22,7 @@ export const PATHS = {
   adminVendors: '/admin/nha-cung-cap',
   adminCategories: '/admin/danh-muc',
   adminUsers: '/admin/tai-khoan',
+
+  // Trang xem Design System cho nhóm dev
+  designSystem: '/design-system',
 } as const;
