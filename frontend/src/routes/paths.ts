@@ -16,6 +16,7 @@ export const PATHS = {
   vendorDetail: (id: number | string) => `/app/nha-cung-cap/${id}`,
   assistant: '/app/tro-ly-ai',
   profile: '/app/ho-so',
+  planSettings: '/app/ho-so/ke-hoach',
 
   // Quản trị viên (Admin)
   admin: '/admin',
