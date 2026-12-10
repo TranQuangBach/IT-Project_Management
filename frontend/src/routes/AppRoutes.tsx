@@ -1,11 +1,13 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import LoginPage from '../features/auth/LoginPage';
+import ProfilePage from '../features/auth/ProfilePage';
 import RegisterPage from '../features/auth/RegisterPage';
 import { AppLayout } from '../layouts/AppLayout';
 import DesignSystemPage from '../pages/DesignSystemPage';
 import HomePage from '../pages/HomePage';
 import PlaceholderPage from '../pages/PlaceholderPage';
 import { PATHS } from './paths';
+import { GuestOnly, RoleGuard } from './RoleGuard';
 
 // Trang tạm nằm trong layout (đã có sidebar, header)
 const Todo = ({ title, task }: { title: string; task: string }) => <PlaceholderPage embedded title={title} task={task} />;
@@ -14,18 +16,18 @@ const Todo = ({ title, task }: { title: string; task: string }) => <PlaceholderP
  * Bảng định tuyến.
  *   - /app/*   : khu vực của cặp đôi, dùng AppLayout
  *   - /admin/* : khu vực quản trị, dùng AppLayout admin
- * Bảo vệ route theo vai trò Customer/Admin: BKHNK-76
+ * Mỗi khu vực được RoleGuard bảo vệ theo vai trò Customer/Admin (BKHNK-76)
  */
 export default function AppRoutes() {
   return (
     <Routes>
       <Route path={PATHS.home} element={<HomePage />} />
-      <Route path={PATHS.login} element={<LoginPage />} />
-      <Route path={PATHS.register} element={<RegisterPage />} />
+      <Route path={PATHS.login} element={<GuestOnly><LoginPage /></GuestOnly>} />
+      <Route path={PATHS.register} element={<GuestOnly><RegisterPage /></GuestOnly>} />
       <Route path={PATHS.createPlan} element={<PlaceholderPage title="Khởi tạo kế hoạch cưới" task="BKHNK-88" />} />
 
       {/* Cặp đôi */}
-      <Route path={PATHS.app} element={<AppLayout />}>
+      <Route path={PATHS.app} element={<RoleGuard role="couple"><AppLayout /></RoleGuard>}>
         <Route index element={<Navigate to="tong-quan" replace />} />
         <Route path="tong-quan" element={<Todo title="Tổng quan" task="BKHNK-106" />} />
         <Route path="cong-viec" element={<Todo title="Công việc" task="BKHNK-89" />} />
@@ -35,11 +37,11 @@ export default function AppRoutes() {
         <Route path="nha-cung-cap" element={<Todo title="Nhà cung cấp" task="BKHNK-104" />} />
         <Route path="nha-cung-cap/:id" element={<Todo title="Chi tiết nhà cung cấp" task="BKHNK-104" />} />
         <Route path="tro-ly-ai" element={<Todo title="Trợ lý AI" task="BKHNK-183" />} />
-        <Route path="ho-so" element={<Todo title="Hồ sơ cá nhân" task="BKHNK-76" />} />
+        <Route path="ho-so" element={<ProfilePage />} />
       </Route>
 
       {/* Quản trị viên */}
-      <Route path={PATHS.admin} element={<AppLayout admin />}>
+      <Route path={PATHS.admin} element={<RoleGuard role="admin"><AppLayout admin /></RoleGuard>}>
         <Route index element={<Navigate to="nha-cung-cap" replace />} />
         <Route path="nha-cung-cap" element={<Todo title="Quản lý nhà cung cấp" task="BKHNK-118" />} />
         <Route path="danh-muc" element={<Todo title="Danh mục dịch vụ" task="BKHNK-118" />} />
