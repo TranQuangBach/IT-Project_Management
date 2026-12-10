@@ -1,11 +1,12 @@
 // Khung layout chính (BKHNK-62): Sidebar, Header, vùng nội dung và thanh điều hướng mobile.
 // Dùng chung cho cặp đôi (/app/*) và quản trị viên (/admin/*).
 import { useState, type ReactNode } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bell, CircleHelp, ClipboardCheck, Home, LayoutGrid, MoreHorizontal, Settings, ShieldCheck, Sparkles, Store, Users, Wallet,
+  Bell, ChevronDown, CircleHelp, ClipboardCheck, Home, LayoutGrid, LogOut, MoreHorizontal, Settings, ShieldCheck, Sparkles, Store, Users, Wallet,
 } from 'lucide-react';
-import { Logo } from '../components/ui';
+import { ConfirmDialog, Logo } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
 import { cn } from '../utils/format';
 import { PATHS } from '../routes/paths';
 
@@ -35,10 +36,17 @@ const crumbs: Record<string, string> = {
 };
 
 export function AppLayout({ admin = false }: { admin?: boolean }) {
+  const { user, logout } = useAuth();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [menu, setMenu] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const parts = pathname.split('/').filter(Boolean);
   const crumb = crumbs[parts[2] ?? ''] ?? crumbs[parts[1] ?? ''] ?? '';
   const nav = admin ? adminNav : coupleNav;
+  const shortName = user ? user.fullName.split(' ').slice(-2).join(' ') : '';
+
+  const doLogout = async () => { await logout(); navigate(PATHS.login); };
 
   return (
     <div className="min-h-screen bg-page">
@@ -92,6 +100,29 @@ export function AppLayout({ admin = false }: { admin?: boolean }) {
                 <Bell size={21} strokeWidth={1.5} />
               </button>
             )}
+            <span className="hidden h-7 w-px bg-line lg:block" />
+            {/* Tên người dùng + menu tài khoản (desktop) */}
+            <div className="relative hidden lg:block">
+              <button onClick={() => setMenu((v) => !v)} className="flex items-center gap-14 text-left" aria-expanded={menu}>
+                <span>
+                  <span className="block text-[12px] font-semibold text-forest">{admin ? 'Quản trị viên' : shortName}</span>
+                  <span className="block text-[9px] text-[#727872]">{admin ? 'Quản lý nội dung' : 'Cặp đôi'}</span>
+                </span>
+                <ChevronDown size={16} className="text-muted" />
+              </button>
+              {menu && (
+                <div className="absolute right-0 top-11 w-48 rounded-xl border border-line bg-white p-1.5 shadow-lg" onMouseLeave={() => setMenu(false)}>
+                  {!admin && (
+                    <Link to={PATHS.profile} onClick={() => setMenu(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] hover:bg-sage-50">
+                      <Settings size={15} /> Hồ sơ & cài đặt
+                    </Link>
+                  )}
+                  <button onClick={() => { setMenu(false); setConfirmLogout(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[12px] text-rose-600 hover:bg-rose-50">
+                    <LogOut size={15} /> Đăng xuất
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -102,7 +133,20 @@ export function AppLayout({ admin = false }: { admin?: boolean }) {
       </main>
 
       {/* ---------- Thanh điều hướng mobile ---------- */}
-      <MobileNav admin={admin} />
+      <MobileNav admin={admin} extraAction={
+        <button onClick={() => setConfirmLogout(true)} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[13px] text-rose-600 hover:bg-rose-50">
+          <LogOut size={18} /> Đăng xuất
+        </button>
+      } />
+
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Đăng xuất khỏi WedMate?"
+        message="Các thay đổi đã lưu sẽ được giữ lại."
+        confirmText="Đăng xuất"
+        onConfirm={doLogout}
+        onClose={() => setConfirmLogout(false)}
+      />
     </div>
   );
 }

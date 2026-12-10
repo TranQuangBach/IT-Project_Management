@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import LoginPage from '../features/auth/LoginPage';
+import RegisterPage from '../features/auth/RegisterPage';
 import { AppLayout } from '../layouts/AppLayout';
 import DesignSystemPage from '../pages/DesignSystemPage';
 import HomePage from '../pages/HomePage';
@@ -18,8 +20,8 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path={PATHS.home} element={<HomePage />} />
-      <Route path={PATHS.login} element={<PlaceholderPage title="Đăng nhập" task="BKHNK-75" />} />
-      <Route path={PATHS.register} element={<PlaceholderPage title="Đăng ký" task="BKHNK-75" />} />
+      <Route path={PATHS.login} element={<LoginPage />} />
+      <Route path={PATHS.register} element={<RegisterPage />} />
       <Route path={PATHS.createPlan} element={<PlaceholderPage title="Khởi tạo kế hoạch cưới" task="BKHNK-88" />} />
 
       {/* Cặp đôi */}
