@@ -1,21 +1,22 @@
 // Khung layout chính (BKHNK-62): Sidebar, Header, vùng nội dung và thanh điều hướng mobile.
 // Dùng chung cho cặp đôi (/app/*) và quản trị viên (/admin/*).
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell, ChevronDown, CircleHelp, ClipboardCheck, Home, LayoutGrid, LogOut, MoreHorizontal, Settings, ShieldCheck, Sparkles, Store, Users, Wallet,
 } from 'lucide-react';
 import { ConfirmDialog, Logo } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import { taskService } from '../services';
 import { cn, formatDate, formatLongDate } from '../utils/format';
 import { coupleName, daysLeftOf } from '../features/wedding-plan/countdown';
 import { PATHS } from '../routes/paths';
 
-type NavItem = { to: string; label: string; icon: typeof Home; badge?: 'ai' };
+type NavItem = { to: string; label: string; icon: typeof Home; badge?: 'tasks' | 'ai' };
 
 export const coupleNav: NavItem[] = [
   { to: PATHS.dashboard, label: 'Tổng quan', icon: LayoutGrid },
-  { to: PATHS.tasks, label: 'Công việc', icon: ClipboardCheck },
+  { to: PATHS.tasks, label: 'Công việc', icon: ClipboardCheck, badge: 'tasks' },
   { to: PATHS.guests, label: 'Khách mời', icon: Users },
   { to: PATHS.budget, label: 'Ngân sách', icon: Wallet },
   { to: PATHS.vendors, label: 'Nhà cung cấp', icon: Store },
@@ -42,6 +43,13 @@ export function AppLayout({ admin = false }: { admin?: boolean }) {
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [openTasks, setOpenTasks] = useState<number | null>(null);
+
+  // Số việc chưa xong hiện cạnh mục "Công việc" (cập nhật khi đổi trang hoặc tiến độ thay đổi)
+  useEffect(() => {
+    if (admin) return;
+    taskService.list().then((t) => setOpenTasks(t.filter((x) => x.status !== 'done').length)).catch(() => {});
+  }, [admin, pathname, plan?.progress]);
   const parts = pathname.split('/').filter(Boolean);
   const crumb = crumbs[parts[2] ?? ''] ?? crumbs[parts[1] ?? ''] ?? '';
   const nav = admin ? adminNav : coupleNav;
@@ -66,6 +74,9 @@ export function AppLayout({ admin = false }: { admin?: boolean }) {
             >
               <Icon size={19} strokeWidth={1.6} />
               <span className="flex-1">{label}</span>
+              {badge === 'tasks' && openTasks !== null && (
+                <span className="grid size-6 place-items-center rounded-md bg-forest-400 text-[11px] font-medium text-white">{openTasks}</span>
+              )}
               {badge === 'ai' && <span className="rounded-[5px] bg-sand px-2 py-1 text-[10px] font-bold text-forest">AI</span>}
             </NavLink>
           ))}

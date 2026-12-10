@@ -36,3 +36,10 @@ export const todayLabel = () => {
 export const firstName = (full: string) => full.trim().split(/\s+/).pop() ?? full;
 
 export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
+
+/** Ngày hôm nay (giờ máy người dùng) dạng yyyy-mm-dd, cộng thêm n ngày */
+export const isoDate = (addDays = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + addDays);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};

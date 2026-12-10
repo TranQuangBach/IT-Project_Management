@@ -2,7 +2,7 @@
 // Mọi hàm đều async + có độ trễ nhỏ để thấy được trạng thái "đang tải".
 import * as db from './data';
 import { ApiError, safeStorage } from '../http';
-import type { AuthResult, Plan, Role, User } from '../../types';
+import type { AuthResult, Plan, Role, Task, User } from '../../types';
 
 export const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 export const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -33,9 +33,11 @@ const daysBetweenToday = (iso: string) => {
   today.setHours(0, 0, 0, 0);
   return Math.round((new Date(iso + 'T00:00:00').getTime() - today.getTime()) / 86_400_000);
 };
-// % công việc đã xong (BKHNK-89 nối với danh sách công việc)
-let progressOf = (_planId: number) => 0;
-export const setProgressSource = (fn: (planId: number) => number) => { progressOf = fn; };
+// % công việc đã xong của kế hoạch
+function progressOf(planId: number) {
+  const list = db.tasks.filter((t) => t.planId === planId);
+  return list.length ? Math.round((100 * list.filter((t) => t.status === 'done').length) / list.length) : 0;
+}
 
 export const mockPlan = {
   async get() { await wait(); const p = db.plans[me().id]; return p ? withCountdown(p) : null; },
@@ -53,6 +55,31 @@ export const mockPlan = {
     db.plans[u.id] = { ...db.plans[u.id], ...p, id: db.plans[u.id].id };
     return withCountdown(db.plans[u.id]);
   },
+};
+
+/** Kế hoạch của người đang đăng nhập (chưa có thì báo lỗi như API thật) */
+function myPlanId() {
+  const p = db.plans[me().id];
+  if (!p) throw new ApiError('Bạn chưa tạo kế hoạch cưới.', 404);
+  return p.id;
+}
+const strip = ({ planId: _p, ...t }: Task & { planId: number }): Task => t;
+function findTask(id: number) {
+  const t = db.tasks.find((x) => x.id === id && x.planId === myPlanId());
+  if (!t) throw new ApiError('Không tìm thấy công việc.', 404);
+  return t;
+}
+
+export const mockTask = {
+  async list() { await wait(); const pid = myPlanId(); return db.tasks.filter((t) => t.planId === pid).map(strip); },
+  async create(t: Omit<Task, 'id'>) {
+    await wait();
+    const x = { ...t, id: newId(), planId: myPlanId() };
+    db.tasks.unshift(x);
+    return strip(x);
+  },
+  async update(id: number, t: Partial<Omit<Task, 'id'>>) { await wait(150); const x = findTask(id); Object.assign(x, t); return strip(clone(x)); },
+  async remove(id: number) { await wait(); findTask(id); db.tasks.splice(db.tasks.findIndex((k) => k.id === id), 1); },
 };
 
 export const mockAuth = {
