@@ -42,6 +42,8 @@ Khi backend sẵn sàng, đặt `VITE_USE_MOCK=false` trong `.env` để gọi A
 | Quản trị viên | admin@wedmate.example | admin123 |
 | Tài khoản bị khóa | huy.pham@example.com | huy12345 |
 
+Tài khoản tạo mới ở chế độ dữ liệu mẫu chỉ tồn tại tới khi tải lại trang (dữ liệu mẫu nằm trong bộ nhớ trình duyệt).
+
 API trả theo quy ước `{ success, data, message }`: `src/services/http.ts` tự lấy phần `data`, lỗi lấy `message`.
 
 ## Công nghệ

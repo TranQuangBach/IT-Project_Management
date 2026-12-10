@@ -22,6 +22,15 @@ export interface Plan {
   progress?: number; // server tính: % công việc đã hoàn thành
 }
 
+export type TaskStatus = 'todo' | 'doing' | 'done';
+export interface Task {
+  id: number;
+  title: string;
+  category: string;
+  dueDate: string; // yyyy-mm-dd
+  status: TaskStatus;
+}
+
 export interface AuthResult {
   token: string;
   user: User;
