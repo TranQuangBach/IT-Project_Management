@@ -1,39 +1,48 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppLayout } from '../layouts/AppLayout';
 import DesignSystemPage from '../pages/DesignSystemPage';
+import HomePage from '../pages/HomePage';
 import PlaceholderPage from '../pages/PlaceholderPage';
 import { PATHS } from './paths';
 
+// Trang tạm nằm trong layout (đã có sidebar, header)
+const Todo = ({ title, task }: { title: string; task: string }) => <PlaceholderPage embedded title={title} task={task} />;
+
 /**
- * Cấu hình định tuyến (BKHNK-43).
- * Hiện tất cả là trang tạm; mỗi task sau sẽ thay bằng trang thật:
- *   - Bảo vệ route theo vai trò Customer/Admin: BKHNK-76
- *   - Layout chung (Sidebar, Header):           BKHNK-62
+ * Bảng định tuyến.
+ *   - /app/*   : khu vực của cặp đôi, dùng AppLayout
+ *   - /admin/* : khu vực quản trị, dùng AppLayout admin
+ * Bảo vệ route theo vai trò Customer/Admin: BKHNK-76
  */
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path={PATHS.home} element={<PlaceholderPage title="Trang chủ" task="BKHNK-62" />} />
+      <Route path={PATHS.home} element={<HomePage />} />
       <Route path={PATHS.login} element={<PlaceholderPage title="Đăng nhập" task="BKHNK-75" />} />
       <Route path={PATHS.register} element={<PlaceholderPage title="Đăng ký" task="BKHNK-75" />} />
       <Route path={PATHS.createPlan} element={<PlaceholderPage title="Khởi tạo kế hoạch cưới" task="BKHNK-88" />} />
 
       {/* Cặp đôi */}
-      <Route path={PATHS.app} element={<Navigate to={PATHS.dashboard} replace />} />
-      <Route path={PATHS.dashboard} element={<PlaceholderPage title="Tổng quan" task="BKHNK-106" />} />
-      <Route path={PATHS.tasks} element={<PlaceholderPage title="Công việc" task="BKHNK-89" />} />
-      <Route path={PATHS.guests} element={<PlaceholderPage title="Khách mời" task="BKHNK-103" />} />
-      <Route path={PATHS.seating} element={<PlaceholderPage title="Sơ đồ bàn tiệc" task="BKHNK-103" />} />
-      <Route path={PATHS.budget} element={<PlaceholderPage title="Ngân sách" task="BKHNK-117" />} />
-      <Route path={PATHS.vendors} element={<PlaceholderPage title="Nhà cung cấp" task="BKHNK-104" />} />
-      <Route path={`${PATHS.vendors}/:id`} element={<PlaceholderPage title="Chi tiết nhà cung cấp" task="BKHNK-104" />} />
-      <Route path={PATHS.assistant} element={<PlaceholderPage title="Trợ lý AI" task="BKHNK-183" />} />
-      <Route path={PATHS.profile} element={<PlaceholderPage title="Hồ sơ cá nhân" task="BKHNK-76" />} />
+      <Route path={PATHS.app} element={<AppLayout />}>
+        <Route index element={<Navigate to="tong-quan" replace />} />
+        <Route path="tong-quan" element={<Todo title="Tổng quan" task="BKHNK-106" />} />
+        <Route path="cong-viec" element={<Todo title="Công việc" task="BKHNK-89" />} />
+        <Route path="khach-moi" element={<Todo title="Khách mời" task="BKHNK-103" />} />
+        <Route path="khach-moi/so-do" element={<Todo title="Sơ đồ bàn tiệc" task="BKHNK-103" />} />
+        <Route path="ngan-sach" element={<Todo title="Ngân sách" task="BKHNK-117" />} />
+        <Route path="nha-cung-cap" element={<Todo title="Nhà cung cấp" task="BKHNK-104" />} />
+        <Route path="nha-cung-cap/:id" element={<Todo title="Chi tiết nhà cung cấp" task="BKHNK-104" />} />
+        <Route path="tro-ly-ai" element={<Todo title="Trợ lý AI" task="BKHNK-183" />} />
+        <Route path="ho-so" element={<Todo title="Hồ sơ cá nhân" task="BKHNK-76" />} />
+      </Route>
 
       {/* Quản trị viên */}
-      <Route path={PATHS.admin} element={<Navigate to={PATHS.adminVendors} replace />} />
-      <Route path={PATHS.adminVendors} element={<PlaceholderPage title="Quản lý nhà cung cấp" task="BKHNK-118" />} />
-      <Route path={PATHS.adminCategories} element={<PlaceholderPage title="Danh mục dịch vụ" task="BKHNK-118" />} />
-      <Route path={PATHS.adminUsers} element={<PlaceholderPage title="Quản lý tài khoản" task="BKHNK-118" />} />
+      <Route path={PATHS.admin} element={<AppLayout admin />}>
+        <Route index element={<Navigate to="nha-cung-cap" replace />} />
+        <Route path="nha-cung-cap" element={<Todo title="Quản lý nhà cung cấp" task="BKHNK-118" />} />
+        <Route path="danh-muc" element={<Todo title="Danh mục dịch vụ" task="BKHNK-118" />} />
+        <Route path="tai-khoan" element={<Todo title="Quản lý tài khoản" task="BKHNK-118" />} />
+      </Route>
 
       {/* Xem nhanh Design System (BKHNK-61) */}
       <Route path={PATHS.designSystem} element={<DesignSystemPage />} />
