@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import DesignSystemPage from '../pages/DesignSystemPage';
 import PlaceholderPage from '../pages/PlaceholderPage';
 import { PATHS } from './paths';
 
@@ -33,6 +34,9 @@ export default function AppRoutes() {
       <Route path={PATHS.adminVendors} element={<PlaceholderPage title="Quản lý nhà cung cấp" task="BKHNK-118" />} />
       <Route path={PATHS.adminCategories} element={<PlaceholderPage title="Danh mục dịch vụ" task="BKHNK-118" />} />
       <Route path={PATHS.adminUsers} element={<PlaceholderPage title="Quản lý tài khoản" task="BKHNK-118" />} />
+
+      {/* Xem nhanh Design System (BKHNK-61) */}
+      <Route path={PATHS.designSystem} element={<DesignSystemPage />} />
 
       <Route path="*" element={<Navigate to={PATHS.home} replace />} />
     </Routes>
