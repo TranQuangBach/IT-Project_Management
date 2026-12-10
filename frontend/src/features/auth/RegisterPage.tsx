@@ -9,7 +9,7 @@ import { AuthShell, PasswordInput, emailOk } from './AuthShell';
 
 export default function RegisterPage() {
   const nav = useNavigate();
-  const { setUser } = useAuth();
+  const { setUser, setPlan } = useAuth();
   const [f, setF] = useState({ fullName: '', email: '', password: '' });
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -28,7 +28,8 @@ export default function RegisterPage() {
     try {
       const { user } = await authService.register(f.fullName.trim(), f.email, f.password);
       setUser(user);
-      nav(PATHS.dashboard);
+      setPlan(null);
+      nav(PATHS.createPlan); // tài khoản mới: tạo kế hoạch cưới trước
     } catch (err) {
       setErrors({ email: err instanceof Error ? err.message : 'Đăng ký thất bại' });
     } finally { setLoading(false); }

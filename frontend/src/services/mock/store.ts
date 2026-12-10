@@ -2,7 +2,7 @@
 // Mọi hàm đều async + có độ trễ nhỏ để thấy được trạng thái "đang tải".
 import * as db from './data';
 import { ApiError, safeStorage } from '../http';
-import type { AuthResult, Role, User } from '../../types';
+import type { AuthResult, Plan, Role, User } from '../../types';
 
 export const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 export const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -22,6 +22,37 @@ const signIn = (u: User & { password: string }): AuthResult => {
   currentUserId = u.id;
   safeStorage.set(UID_KEY, String(u.id));
   return { token: 'mock-token-' + u.id, user: publicUser(u) };
+};
+
+/** Kế hoạch kèm số ngày đếm ngược và % tiến độ — giống field server tính */
+function withCountdown(p: Plan): Plan {
+  return { ...clone(p), daysLeft: daysBetweenToday(p.weddingDate), progress: progressOf(p.id) };
+}
+const daysBetweenToday = (iso: string) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((new Date(iso + 'T00:00:00').getTime() - today.getTime()) / 86_400_000);
+};
+// % công việc đã xong (BKHNK-89 nối với danh sách công việc)
+let progressOf = (_planId: number) => 0;
+export const setProgressSource = (fn: (planId: number) => number) => { progressOf = fn; };
+
+export const mockPlan = {
+  async get() { await wait(); const p = db.plans[me().id]; return p ? withCountdown(p) : null; },
+  async create(p: Omit<Plan, 'id'>) {
+    await wait(400);
+    const u = me();
+    if (db.plans[u.id]) throw new ApiError('Mỗi tài khoản chỉ có 1 kế hoạch cưới.', 409);
+    db.plans[u.id] = { ...p, id: newId() };
+    return withCountdown(db.plans[u.id]);
+  },
+  async update(p: Partial<Plan>) {
+    await wait();
+    const u = me();
+    if (!db.plans[u.id]) throw new ApiError('Bạn chưa tạo kế hoạch cưới.', 404);
+    db.plans[u.id] = { ...db.plans[u.id], ...p, id: db.plans[u.id].id };
+    return withCountdown(db.plans[u.id]);
+  },
 };
 
 export const mockAuth = {

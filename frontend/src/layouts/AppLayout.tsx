@@ -7,7 +7,8 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog, Logo } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
-import { cn } from '../utils/format';
+import { cn, formatDate, formatLongDate } from '../utils/format';
+import { coupleName, daysLeftOf } from '../features/wedding-plan/countdown';
 import { PATHS } from '../routes/paths';
 
 type NavItem = { to: string; label: string; icon: typeof Home; badge?: 'ai' };
@@ -36,7 +37,7 @@ const crumbs: Record<string, string> = {
 };
 
 export function AppLayout({ admin = false }: { admin?: boolean }) {
-  const { user, logout } = useAuth();
+  const { user, plan, logout } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
@@ -71,6 +72,14 @@ export function AppLayout({ admin = false }: { admin?: boolean }) {
         </nav>
 
         <div className="mt-auto">
+          {!admin && plan && (
+            <Link to={PATHS.planSettings} className="block rounded-xl bg-forest-600 p-3.5 hover:bg-forest-500">
+              <p className="text-[8px] font-medium tracking-wide text-[#c6d4ca]">KẾ HOẠCH CỦA CHÚNG MÌNH</p>
+              <p className="mt-3 text-[18px] font-medium text-white">{coupleName(plan)}</p>
+              <p className="mt-1.5 text-[10px] text-[#c6d4ca]">{formatDate(plan.weddingDate)}{plan.venue ? ` · ${plan.venue.split(',').pop()?.trim()}` : ''}</p>
+              <span className="mt-3 inline-block rounded-[5px] bg-[#456552] px-2.5 py-1 text-[10px] font-medium text-white">Còn {daysLeftOf({ weddingDate: plan.weddingDate })} ngày</span>
+            </Link>
+          )}
           {admin && (
             <div className="rounded-xl bg-forest-600 p-4">
               <ShieldCheck size={20} className="text-forest-200" strokeWidth={1.6} />
@@ -94,6 +103,9 @@ export function AppLayout({ admin = false }: { admin?: boolean }) {
             <span className="font-medium text-ink">{crumb}</span>
           </div>
           <div className="flex items-center gap-4">
+            {!admin && plan && (
+              <span className="hidden rounded-md bg-sage-50 px-3 py-2 text-[10px] font-medium text-forest md:inline">{formatLongDate(plan.weddingDate)}</span>
+            )}
             {/* Chuông thông báo: chức năng làm ở BKHNK-118 */}
             {!admin && (
               <button className="grid size-9 place-items-center rounded-full text-ink hover:bg-sage-50" aria-label="Thông báo">

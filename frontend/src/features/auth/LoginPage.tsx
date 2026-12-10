@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Checkbox, Field, Input } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
-import { authService } from '../../services';
+import { authService, planService } from '../../services';
 import { USE_MOCK } from '../../services/http';
 import { PATHS } from '../../routes/paths';
 import { homeOf } from '../../routes/RoleGuard';
@@ -13,7 +13,7 @@ import { AuthShell, PasswordInput, emailOk } from './AuthShell';
 export default function LoginPage() {
   const nav = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from;
-  const { setUser } = useAuth();
+  const { setUser, setPlan } = useAuth();
   const [role, setRole] = useState<'couple' | 'admin'>('couple');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,6 +29,12 @@ export default function LoginPage() {
     try {
       const { user } = await authService.login(email, password, role);
       setUser(user);
+      // Cặp đôi chưa có kế hoạch -> tạo kế hoạch trước (BKHNK-88)
+      if (user.role === 'couple') {
+        const p = await planService.get();
+        setPlan(p);
+        if (!p) return nav(PATHS.createPlan);
+      }
       // Quay lại trang người dùng định mở trước khi bị yêu cầu đăng nhập (nếu đúng khu vực của vai trò)
       const area = user.role === 'admin' ? PATHS.admin : PATHS.app;
       nav(from?.startsWith(area) ? from : homeOf(user.role));
