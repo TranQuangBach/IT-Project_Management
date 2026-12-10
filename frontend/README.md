@@ -32,6 +32,18 @@ npm run dev               # mở http://localhost:5173
 - `npm run build`: kiểm tra TypeScript và đóng gói bản chạy thật vào `dist/`.
 - Backend chạy ở cổng 5000. Khi chạy local, Vite tự chuyển tiếp `/api` sang backend (xem `vite.config.ts`).
 
+## Dữ liệu mẫu (chưa cần backend)
+Mặc định `VITE_USE_MOCK=true`: giao diện chạy với dữ liệu mẫu ngay trong trình duyệt (`src/services/mock/`).
+Khi backend sẵn sàng, đặt `VITE_USE_MOCK=false` trong `.env` để gọi API thật.
+
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Cặp đôi | linh.nguyen@example.com | linh1234 |
+| Quản trị viên | admin@wedmate.example | admin123 |
+| Tài khoản bị khóa | huy.pham@example.com | huy12345 |
+
+API trả theo quy ước `{ success, data, message }`: `src/services/http.ts` tự lấy phần `data`, lỗi lấy `message`.
+
 ## Công nghệ
 Vite 6 · React 18 · TypeScript 5 · Tailwind CSS 4 (plugin `@tailwindcss/vite`) · React Router 6
 
