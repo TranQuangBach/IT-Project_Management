@@ -42,4 +42,19 @@ export const mockAuth = {
   },
   async me() { await wait(100); return publicUser(me()); },
   logout() { currentUserId = null; safeStorage.remove(UID_KEY); },
+  async updateProfile(data: { fullName: string; email: string }) {
+    await wait();
+    const u = me();
+    if (db.users.some((x) => x.id !== u.id && x.email.toLowerCase() === data.email.toLowerCase())) throw new ApiError('Email này đã được sử dụng.', 409);
+    Object.assign(u, data);
+    return publicUser(u);
+  },
+  async changePassword(current: string, next: string) {
+    await wait();
+    const u = me();
+    if (u.password !== current) throw new ApiError('Mật khẩu hiện tại chưa đúng.', 400);
+    if (next === current) throw new ApiError('Mật khẩu mới phải khác mật khẩu hiện tại.', 400);
+    u.password = next;
+    return { token: 'mock-token-' + u.id };
+  },
 };
