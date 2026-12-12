@@ -2,12 +2,13 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import LoginPage from '../features/auth/LoginPage';
 import ProfilePage from '../features/auth/ProfilePage';
 import RegisterPage from '../features/auth/RegisterPage';
+import CreatePlanPage from '../features/wedding-plan/CreatePlanPage';
 import { AppLayout } from '../layouts/AppLayout';
 import DesignSystemPage from '../pages/DesignSystemPage';
 import HomePage from '../pages/HomePage';
 import PlaceholderPage from '../pages/PlaceholderPage';
 import { PATHS } from './paths';
-import { GuestOnly, RoleGuard } from './RoleGuard';
+import { GuestOnly, NoPlanYet, RoleGuard } from './RoleGuard';
 
 // Trang tạm nằm trong layout (đã có sidebar, header)
 const Todo = ({ title, task }: { title: string; task: string }) => <PlaceholderPage embedded title={title} task={task} />;
@@ -24,10 +25,10 @@ export default function AppRoutes() {
       <Route path={PATHS.home} element={<HomePage />} />
       <Route path={PATHS.login} element={<GuestOnly><LoginPage /></GuestOnly>} />
       <Route path={PATHS.register} element={<GuestOnly><RegisterPage /></GuestOnly>} />
-      <Route path={PATHS.createPlan} element={<PlaceholderPage title="Khởi tạo kế hoạch cưới" task="BKHNK-88" />} />
+      <Route path={PATHS.createPlan} element={<RoleGuard role="couple"><NoPlanYet><CreatePlanPage /></NoPlanYet></RoleGuard>} />
 
       {/* Cặp đôi */}
-      <Route path={PATHS.app} element={<RoleGuard role="couple"><AppLayout /></RoleGuard>}>
+      <Route path={PATHS.app} element={<RoleGuard role="couple" needPlan><AppLayout /></RoleGuard>}>
         <Route index element={<Navigate to="tong-quan" replace />} />
         <Route path="tong-quan" element={<Todo title="Tổng quan" task="BKHNK-106" />} />
         <Route path="cong-viec" element={<Todo title="Công việc" task="BKHNK-89" />} />
@@ -38,6 +39,7 @@ export default function AppRoutes() {
         <Route path="nha-cung-cap/:id" element={<Todo title="Chi tiết nhà cung cấp" task="BKHNK-104" />} />
         <Route path="tro-ly-ai" element={<Todo title="Trợ lý AI" task="BKHNK-183" />} />
         <Route path="ho-so" element={<ProfilePage />} />
+        <Route path="ho-so/:tab" element={<ProfilePage />} />
       </Route>
 
       {/* Quản trị viên */}
