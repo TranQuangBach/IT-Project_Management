@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import LoginPage from '../features/auth/LoginPage';
 import ProfilePage from '../features/auth/ProfilePage';
 import RegisterPage from '../features/auth/RegisterPage';
+import TasksPage from '../features/tasks/TasksPage';
 import CreatePlanPage from '../features/wedding-plan/CreatePlanPage';
 import { AppLayout } from '../layouts/AppLayout';
 import DesignSystemPage from '../pages/DesignSystemPage';
@@ -31,7 +32,7 @@ export default function AppRoutes() {
       <Route path={PATHS.app} element={<RoleGuard role="couple" needPlan><AppLayout /></RoleGuard>}>
         <Route index element={<Navigate to="tong-quan" replace />} />
         <Route path="tong-quan" element={<Todo title="Tổng quan" task="BKHNK-106" />} />
-        <Route path="cong-viec" element={<Todo title="Công việc" task="BKHNK-89" />} />
+        <Route path="cong-viec" element={<TasksPage />} />
         <Route path="khach-moi" element={<Todo title="Khách mời" task="BKHNK-103" />} />
         <Route path="khach-moi/so-do" element={<Todo title="Sơ đồ bàn tiệc" task="BKHNK-103" />} />
         <Route path="ngan-sach" element={<Todo title="Ngân sách" task="BKHNK-117" />} />
