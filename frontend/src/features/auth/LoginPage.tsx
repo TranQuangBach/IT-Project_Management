@@ -1,16 +1,18 @@
 // Màn hình 02 · Đăng nhập (BKHNK-75) — chọn vai trò Cặp đôi / Quản trị viên
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Checkbox, Field, Input } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services';
 import { USE_MOCK } from '../../services/http';
 import { PATHS } from '../../routes/paths';
+import { homeOf } from '../../routes/RoleGuard';
 import { cn } from '../../utils/format';
 import { AuthShell, PasswordInput, emailOk } from './AuthShell';
 
 export default function LoginPage() {
   const nav = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const { setUser } = useAuth();
   const [role, setRole] = useState<'couple' | 'admin'>('couple');
   const [email, setEmail] = useState('');
@@ -27,7 +29,9 @@ export default function LoginPage() {
     try {
       const { user } = await authService.login(email, password, role);
       setUser(user);
-      nav(user.role === 'admin' ? PATHS.adminVendors : PATHS.dashboard);
+      // Quay lại trang người dùng định mở trước khi bị yêu cầu đăng nhập (nếu đúng khu vực của vai trò)
+      const area = user.role === 'admin' ? PATHS.admin : PATHS.app;
+      nav(from?.startsWith(area) ? from : homeOf(user.role));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Đăng nhập thất bại');
     } finally { setLoading(false); }

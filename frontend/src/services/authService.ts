@@ -1,5 +1,6 @@
-// Đăng ký, đăng nhập (JWT), đăng xuất — gọi API /api/auth/* của backend (BKHNK-72)
-import { USE_MOCK, get, post, tokenStore } from './http';
+// Đăng ký, đăng nhập (JWT), đăng xuất — API /api/auth/* (BKHNK-72)
+// Hồ sơ cá nhân, đổi mật khẩu — API /api/users/me* (BKHNK-73)
+import { USE_MOCK, get, post, put, tokenStore } from './http';
 import { mockAuth } from './mock/store';
 import type { AuthResult, Role, User } from '../types';
 
@@ -17,4 +18,9 @@ export const authService = {
     else await post<void>('/auth/logout').catch(() => {});
     tokenStore.clear();
   },
+  updateProfile: (d: { fullName: string; email: string }) => (USE_MOCK ? mockAuth.updateProfile(d) : put<User>('/users/me', d)),
+  // Server trả token mới (token cũ ở mọi thiết bị đã mất hiệu lực) -> lưu lại để không bị đăng xuất
+  changePassword: (currentPassword: string, newPassword: string) =>
+    (USE_MOCK ? mockAuth.changePassword(currentPassword, newPassword) : put<{ token: string }>('/users/me/password', { currentPassword, newPassword }))
+      .then((r) => { tokenStore.set(r.token); }),
 };
