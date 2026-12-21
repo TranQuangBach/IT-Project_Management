@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import LoginPage from '../features/auth/LoginPage';
 import ProfilePage from '../features/auth/ProfilePage';
 import RegisterPage from '../features/auth/RegisterPage';
+import BudgetPage from '../features/budget/BudgetPage';
 import GuestsPage from '../features/guests/GuestsPage';
 import SeatingPage from '../features/guests/SeatingPage';
 import TasksPage from '../features/tasks/TasksPage';
@@ -38,7 +39,7 @@ export default function AppRoutes() {
         <Route path="cong-viec" element={<TasksPage />} />
         <Route path="khach-moi" element={<GuestsPage />} />
         <Route path="khach-moi/so-do" element={<SeatingPage />} />
-        <Route path="ngan-sach" element={<Todo title="Ngân sách" task="BKHNK-117" />} />
+        <Route path="ngan-sach" element={<BudgetPage />} />
         <Route path="nha-cung-cap" element={<Vendors />} />
         <Route path="nha-cung-cap/:id" element={<VendorDetail />} />
         <Route path="tro-ly-ai" element={<Todo title="Trợ lý AI" task="BKHNK-183" />} />

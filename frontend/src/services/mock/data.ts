@@ -1,5 +1,5 @@
 // Dữ liệu mẫu (giống Figma) — dùng khi VITE_USE_MOCK=true để chạy giao diện khi backend chưa xong.
-import type { Guest, Plan, Table, Task, User, Vendor, VendorCategory } from '../../types';
+import type { BudgetCategory, Expense, Guest, Plan, Table, Task, User, Vendor, VendorCategory } from '../../types';
 
 export const users: (User & { password: string })[] = [
   { id: 1, fullName: 'Nguyễn Thảo Linh', email: 'linh.nguyen@example.com', role: 'couple', status: 'active', password: 'linh1234' },
@@ -138,3 +138,20 @@ export const vendors: Vendor[] = [
 ];
 
 export const savedVendorIds = new Set<number>([2, 6, 3]);
+
+export const budgetCategories: BudgetCategory[] = [
+  { id: 1, name: 'Nhà hàng', planned: 150_000_000 },
+  { id: 2, name: 'Trang trí', planned: 60_000_000 },
+  { id: 3, name: 'Trang phục', planned: 40_000_000 },
+  { id: 4, name: 'Khác', planned: 50_000_000 },
+];
+
+export const expenses: Expense[] = [
+  { id: 1, name: 'Đặt cọc sảnh tiệc', categoryId: 1, date: '2026-11-15', amount: 63_000_000 },
+  { id: 2, name: 'Thanh toán đợt 2', categoryId: 1, date: '2026-11-22', amount: 45_000_000 },
+  { id: 3, name: 'Thực đơn & đồ uống', categoryId: 1, date: '2026-11-24', amount: 18_000_000 },
+  { id: 4, name: 'Hoa tươi & backdrop', categoryId: 2, date: '2026-11-23', amount: 28_000_000 },
+  { id: 5, name: 'Váy cưới & vest', categoryId: 3, date: '2026-11-19', amount: 20_000_000 },
+  { id: 6, name: 'Thiệp, quà & phụ kiện', categoryId: 4, date: '2026-11-25', amount: 12_000_000 },
+];
+
