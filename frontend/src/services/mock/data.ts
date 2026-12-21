@@ -1,5 +1,5 @@
 // Dữ liệu mẫu (giống Figma) — dùng khi VITE_USE_MOCK=true để chạy giao diện khi backend chưa xong.
-import type { Plan, Task, User } from '../../types';
+import type { Guest, Plan, Table, Task, User, Vendor, VendorCategory } from '../../types';
 
 export const users: (User & { password: string })[] = [
   { id: 1, fullName: 'Nguyễn Thảo Linh', email: 'linh.nguyen@example.com', role: 'couple', status: 'active', password: 'linh1234' },
@@ -52,3 +52,89 @@ doneTitles.forEach((t, i) =>
   tasks.push({ id: 100 + i, planId: 1, title: t, category: 'Khác', dueDate: '2026-10-' + String(1 + i).padStart(2, '0'), status: 'done' }),
 );
 tasks.push({ id: 200, planId: 1, title: 'Chuẩn bị phong bì mừng', category: 'Khác', dueDate: '2027-02-10', status: 'todo' });
+
+const guestSeeds: [string, string, Guest['group'], number, Guest['rsvp']][] = [
+  ['Nguyễn Văn An', '0901 234 567', 'Nhà trai', 1, 'confirmed'],
+  ['Trần Thị Hương', '0912 345 678', 'Nhà gái', 2, 'confirmed'],
+  ['Lê Hoàng Nam', '0933 456 789', 'Bạn bè', 0, 'pending'],
+  ['Phạm Ngọc Mai', '0904 567 890', 'Bạn bè', 1, 'confirmed'],
+  ['Vũ Đức Thành', '0985 678 901', 'Nhà trai', 0, 'pending'],
+  ['Đặng Thu Hà', '0916 789 012', 'Nhà gái', 1, 'declined'],
+  ['Bùi Minh Khôi', '0907 890 123', 'Bạn bè', 1, 'confirmed'],
+  ['Nguyễn Thị Lan', '0938 111 222', 'Nhà trai', 1, 'confirmed'],
+  ['Lê Quốc Bảo', '0977 333 444', 'Nhà trai', 0, 'confirmed'],
+];
+export const guests: Guest[] = guestSeeds.map(([fullName, phone, group, companions, rsvp], i) => ({
+  id: i + 1, fullName, phone, group, companions, rsvp, tableId: null,
+}));
+guests[0].tableId = 1; guests[1].tableId = 1; guests[7].tableId = 1; guests[8].tableId = 1;
+
+// Sinh thêm khách cho đủ 240 lời mời như thiết kế (168 xác nhận · 60 chờ · 12 từ chối)
+{
+  const ho = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô'];
+  const dem = ['Văn', 'Thị', 'Minh', 'Ngọc', 'Gia', 'Thanh', 'Quốc', 'Thu', 'Hữu', 'Bảo'];
+  const ten = ['Anh', 'Bình', 'Châu', 'Dũng', 'Giang', 'Hải', 'Khánh', 'Linh', 'My', 'Nhi', 'Phúc', 'Quân', 'Sơn', 'Trang', 'Uyên', 'Vy', 'Yến', 'Tâm'];
+  const groups: Guest['group'][] = ['Nhà trai', 'Nhà gái', 'Bạn bè'];
+  const counts = { confirmed: 168, pending: 60, declined: 12 };
+  guests.forEach((g) => counts[g.rsvp]--);
+  const queue: Guest['rsvp'][] = [
+    ...Array(counts.confirmed).fill('confirmed'),
+    ...Array(counts.pending).fill('pending'),
+    ...Array(counts.declined).fill('declined'),
+  ];
+  queue.forEach((rsvp, i) => {
+    const id = guests.length + 1;
+    guests.push({
+      id,
+      fullName: `${ho[i % ho.length]} ${dem[(i * 3) % dem.length]} ${ten[(i * 7) % ten.length]}`,
+      phone: `09${String(10 + (i % 89)).padStart(2, '0')} ${String(100 + i).slice(-3)} ${String(400 + i * 7).slice(-3)}`,
+      group: groups[i % 3],
+      companions: 0,
+      rsvp,
+      tableId: null,
+    });
+  });
+  // Xếp khách đã xác nhận vào bàn 2–15 (mỗi bàn 10 chỗ)
+  let table = 2, seats = 0;
+  for (const g of guests) {
+    if (g.rsvp !== 'confirmed' || g.tableId) continue;
+    if (table > 15) break;
+    g.tableId = table;
+    seats += 1 + g.companions;
+    if (seats >= 10) { table++; seats = 0; }
+  }
+}
+
+export const tables: Table[] = Array.from({ length: 24 }, (_, i) => ({
+  id: i + 1, number: i + 1, label: i === 0 ? 'Gia đình nhà trai' : i === 1 ? 'Gia đình nhà gái' : '', capacity: 10,
+}));
+
+export const vendorCategories: VendorCategory[] = [
+  { id: 1, name: 'Nhà hàng', description: 'Sảnh tiệc & thực đơn', active: true },
+  { id: 2, name: 'Chụp ảnh', description: 'Ảnh cưới & phóng sự ngày cưới', active: true },
+  { id: 3, name: 'Trang trí', description: 'Thiết kế không gian tiệc', active: true },
+  { id: 4, name: 'Váy cưới', description: 'Trang phục cô dâu & chú rể', active: true },
+  { id: 5, name: 'Makeup', description: 'Trang điểm & làm tóc', active: true },
+  { id: 6, name: 'Hoa', description: 'Hoa cưới & hoa trang trí', active: true },
+  { id: 7, name: 'Âm thanh', description: 'Âm thanh & ánh sáng', active: true },
+];
+
+const adoraPackages = [
+  { name: 'Tiệc cưới tiêu chuẩn', price: '4.500.000 ₫ / bàn' },
+  { name: 'Tiệc cưới cao cấp', price: '6.500.000 ₫ / bàn' },
+  { name: 'Tiệc cưới trọn gói', price: '8.500.000 ₫ / bàn' },
+];
+
+export const vendors: Vendor[] = [
+  { id: 1, name: 'The Adora Center', categoryId: 1, district: 'Tân Bình', priceRange: '4,5 – 8,5 triệu ₫ / bàn', phone: '028 3949 3388', email: 'hello@adora.example', address: '431 Hoàng Văn Thụ, phường 4, quận Tân Bình, TP. Hồ Chí Minh', description: 'Sảnh tiệc thanh lịch với gam màu ấm, hệ thống ánh sáng hiện đại và đội ngũ phục vụ chu đáo cho những buổi tiệc từ 20 đến 80 bàn.', visible: true, image: '/images/vendor-adora.jpg', packages: adoraPackages },
+  { id: 2, name: 'Lumière Studio', categoryId: 2, district: 'Quận 3', priceRange: '12 – 35 triệu ₫ / gói', phone: '0903 123 456', email: 'hi@lumiere.example', address: '12 Võ Văn Tần, Quận 3, TP. Hồ Chí Minh', description: 'Studio ảnh cưới phong cách điện ảnh, nhẹ nhàng và tự nhiên.', visible: true, image: '/images/vendor-lumiere.jpg', packages: [{ name: 'Gói studio', price: '12.000.000 ₫' }, { name: 'Gói ngoại cảnh', price: '22.000.000 ₫' }, { name: 'Gói trọn ngày cưới', price: '35.000.000 ₫' }] },
+  { id: 3, name: 'Mộc Wedding', categoryId: 3, district: 'Bình Thạnh', priceRange: '20 – 60 triệu ₫ / gói', phone: '0908 222 333', email: 'moc@wedding.example', address: '88 Điện Biên Phủ, Bình Thạnh, TP. Hồ Chí Minh', description: 'Trang trí tiệc cưới tối giản, mộc mạc với hoa tươi theo mùa.', visible: true, image: '/images/vendor-moc.jpg' },
+  { id: 4, name: 'Dear Bride Bridal', categoryId: 4, district: 'Quận 1', priceRange: '5 – 25 triệu ₫ / bộ', phone: '0909 444 555', email: 'dear@bride.example', address: '25 Lê Thánh Tôn, Quận 1, TP. Hồ Chí Minh', description: 'Váy cưới thiết kế và cho thuê, may đo theo số đo cô dâu.', visible: true, image: '/images/vendor-dearbride.jpg' },
+  { id: 5, name: 'The Adora Premium', categoryId: 1, district: 'Phú Nhuận', priceRange: '5 – 9 triệu ₫ / bàn', phone: '028 3844 5566', email: 'premium@adora.example', address: '21 Phan Đình Phùng, Phú Nhuận, TP. Hồ Chí Minh', description: 'Không gian tiệc sang trọng, sức chứa lớn.', visible: true, image: '/images/vendor-adora.jpg', packages: adoraPackages },
+  { id: 6, name: 'Mộc Florist', categoryId: 6, district: 'Quận 3', priceRange: '2 – 15 triệu ₫ / gói', phone: '0911 666 777', email: 'florist@moc.example', address: '5 Tú Xương, Quận 3, TP. Hồ Chí Minh', description: 'Hoa cưới cầm tay, hoa cài áo và hoa trang trí bàn tiệc.', visible: true, image: '/images/vendor-moc.jpg' },
+  { id: 7, name: 'Nhà hàng Hạnh Phúc', categoryId: 1, district: 'Quận 10', priceRange: '3 – 5 triệu ₫ / bàn', phone: '028 3865 1234', email: 'hp@restaurant.example', address: '300 3 Tháng 2, Quận 10, TP. Hồ Chí Minh', description: 'Nhà hàng tiệc cưới bình dân, phục vụ nhanh.', visible: false },
+  { id: 8, name: 'Hương Makeup', categoryId: 5, district: 'Gò Vấp', priceRange: '3 – 8 triệu ₫ / lần', phone: '0922 888 999', email: 'huong@makeup.example', address: 'Gò Vấp, TP. Hồ Chí Minh', description: 'Trang điểm cô dâu phong cách Hàn Quốc trong trẻo.', visible: true },
+  { id: 9, name: 'Soul Sound', categoryId: 7, district: 'Quận 7', priceRange: '8 – 20 triệu ₫ / gói', phone: '0933 000 111', email: 'soul@sound.example', address: 'Quận 7, TP. Hồ Chí Minh', description: 'Âm thanh, ánh sáng và ban nhạc acoustic cho tiệc cưới.', visible: true },
+];
+
+export const savedVendorIds = new Set<number>([2, 6, 3]);

@@ -2,7 +2,10 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import LoginPage from '../features/auth/LoginPage';
 import ProfilePage from '../features/auth/ProfilePage';
 import RegisterPage from '../features/auth/RegisterPage';
+import GuestsPage from '../features/guests/GuestsPage';
+import SeatingPage from '../features/guests/SeatingPage';
 import TasksPage from '../features/tasks/TasksPage';
+import { VendorDetail, Vendors } from '../features/vendors/VendorsPage';
 import CreatePlanPage from '../features/wedding-plan/CreatePlanPage';
 import { AppLayout } from '../layouts/AppLayout';
 import DesignSystemPage from '../pages/DesignSystemPage';
@@ -33,11 +36,11 @@ export default function AppRoutes() {
         <Route index element={<Navigate to="tong-quan" replace />} />
         <Route path="tong-quan" element={<Todo title="Tổng quan" task="BKHNK-106" />} />
         <Route path="cong-viec" element={<TasksPage />} />
-        <Route path="khach-moi" element={<Todo title="Khách mời" task="BKHNK-103" />} />
-        <Route path="khach-moi/so-do" element={<Todo title="Sơ đồ bàn tiệc" task="BKHNK-103" />} />
+        <Route path="khach-moi" element={<GuestsPage />} />
+        <Route path="khach-moi/so-do" element={<SeatingPage />} />
         <Route path="ngan-sach" element={<Todo title="Ngân sách" task="BKHNK-117" />} />
-        <Route path="nha-cung-cap" element={<Todo title="Nhà cung cấp" task="BKHNK-104" />} />
-        <Route path="nha-cung-cap/:id" element={<Todo title="Chi tiết nhà cung cấp" task="BKHNK-104" />} />
+        <Route path="nha-cung-cap" element={<Vendors />} />
+        <Route path="nha-cung-cap/:id" element={<VendorDetail />} />
         <Route path="tro-ly-ai" element={<Todo title="Trợ lý AI" task="BKHNK-183" />} />
         <Route path="ho-so" element={<ProfilePage />} />
         <Route path="ho-so/:tab" element={<ProfilePage />} />

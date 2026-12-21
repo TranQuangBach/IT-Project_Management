@@ -9,3 +9,13 @@ export function downloadCsv(filename: string, header: string[], rows: (string | 
   a.click();
   URL.revokeObjectURL(a.href);
 }
+
+/** Đọc file CSV đơn giản (cột cách nhau bởi dấu phẩy hoặc chấm phẩy) */
+export function parseCsv(text: string): string[][] {
+  const sep = text.split('\n')[0].includes(';') ? ';' : ',';
+  return text
+    .replace(/^﻿/, '')
+    .split(/\r?\n/)
+    .filter((l) => l.trim())
+    .map((l) => l.split(sep).map((c) => c.trim().replace(/^"|"$/g, '')));
+}
