@@ -2,7 +2,7 @@
 // Mọi hàm đều async + có độ trễ nhỏ để thấy được trạng thái "đang tải".
 import * as db from './data';
 import { ApiError, safeStorage } from '../http';
-import type { AuthResult, Plan, Role, Task, User } from '../../types';
+import type { AuthResult, BudgetCategory, Expense, Guest, Plan, Role, Table, Task, User, Vendor, VendorCategory } from '../../types';
 
 export const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 export const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -115,4 +115,75 @@ export const mockAuth = {
     u.password = next;
     return { token: 'mock-token-' + u.id };
   },
+};
+
+// Khách mời & bàn tiệc — chép từ mock của bản WedMate đầy đủ; chỉ dùng được khi đã có kế hoạch cưới (myPlanId)
+export const mockGuest = {
+  async listGuests() { await wait(); myPlanId(); return clone(db.guests) as Guest[]; },
+  async createGuest(g: Omit<Guest, 'id' | 'tableId'>) {
+    await wait(); myPlanId(); const x = { ...g, id: newId(), tableId: null }; db.guests.unshift(x); return x;
+  },
+  async updateGuest(id: number, g: Partial<Guest>) {
+    await wait(150); myPlanId(); const x = db.guests.find((k) => k.id === id)!;
+    Object.assign(x, g);
+    if (x.rsvp !== 'confirmed') x.tableId = null;
+    return clone(x);
+  },
+  async deleteGuest(id: number) { await wait(); myPlanId(); db.guests.splice(db.guests.findIndex((k) => k.id === id), 1); },
+  async importGuests(rows: Omit<Guest, 'id' | 'tableId'>[]) {
+    await wait(500); myPlanId();
+    const valid = rows.filter((r) => r.fullName?.trim());
+    valid.forEach((r) => db.guests.unshift({ ...r, id: newId(), tableId: null }));
+    return { count: valid.length, skipped: rows.length - valid.length };
+  },
+  async listTables() { await wait(); myPlanId(); return clone(db.tables) as Table[]; },
+  async createTable(t: Omit<Table, 'id'>) { await wait(); myPlanId(); const x = { ...t, id: newId() }; db.tables.push(x); return x; },
+  async deleteTable(id: number) {
+    await wait(); myPlanId(); db.guests.forEach((g) => { if (g.tableId === id) g.tableId = null; });
+    db.tables.splice(db.tables.findIndex((t) => t.id === id), 1);
+  },
+};
+
+// Nhà cung cấp — chép từ mock của bản WedMate đầy đủ; chỉ dùng được khi đã có kế hoạch cưới (myPlanId)
+export const mockVendor = {
+  async listVendorCategories() { await wait(); myPlanId(); return clone(db.vendorCategories) as VendorCategory[]; },
+  async listVendors(all = false) { await wait(); myPlanId(); return clone(all ? db.vendors : db.vendors.filter((v) => v.visible)) as Vendor[]; },
+  async getVendor(id: number) {
+    await wait(); myPlanId(); const v = db.vendors.find((x) => x.id === id);
+    if (!v || !v.visible) throw new ApiError('Thông tin không còn hiển thị', 404);
+    return clone(v);
+  },
+  async savedVendorIds() { await wait(100); myPlanId(); return [...db.savedVendorIds]; },
+  async toggleSaveVendor(id: number) {
+    await wait(150); myPlanId();
+    if (db.savedVendorIds.has(id)) db.savedVendorIds.delete(id); else db.savedVendorIds.add(id);
+    return db.savedVendorIds.has(id);
+  },
+};
+
+// Ngân sách — chép từ mock của bản WedMate đầy đủ; chỉ dùng được khi đã có kế hoạch cưới (myPlanId)
+export const mockBudget = {
+  async listBudgetCategories() { await wait(); myPlanId(); return clone(db.budgetCategories) as BudgetCategory[]; },
+  async createBudgetCategory(name: string, planned = 0) {
+    await wait(); myPlanId();
+    if (db.budgetCategories.some((c) => c.name === name)) throw new ApiError('Danh mục này đã có.', 409);
+    const x = { id: newId(), name, planned }; db.budgetCategories.push(x); return x;
+  },
+  async updateBudgetCategory(id: number, c: Partial<Omit<BudgetCategory, 'id'>>) {
+    await wait(); myPlanId();
+    if (c.name && db.budgetCategories.some((k) => k.name === c.name && k.id !== id)) throw new ApiError('Danh mục này đã có.', 409);
+    if (c.planned !== undefined && c.planned < 0) throw new ApiError('Dự toán phải lớn hơn hoặc bằng 0.', 400);
+    const x = db.budgetCategories.find((k) => k.id === id)!; Object.assign(x, c); return clone(x);
+  },
+  async deleteBudgetCategory(id: number) {
+    await wait(); myPlanId();
+    if (db.expenses.some((e) => e.categoryId === id)) throw new ApiError('Danh mục có khoản chi không thể xóa.', 409);
+    db.budgetCategories.splice(db.budgetCategories.findIndex((c) => c.id === id), 1);
+  },
+  async listExpenses() { await wait(); myPlanId(); return clone(db.expenses) as Expense[]; },
+  async createExpense(e: Omit<Expense, 'id'>) { await wait(); myPlanId(); const x = { ...e, id: newId() }; db.expenses.unshift(x); return x; },
+  async updateExpense(id: number, e: Partial<Expense>) {
+    await wait(); myPlanId(); const x = db.expenses.find((k) => k.id === id)!; Object.assign(x, e); return clone(x);
+  },
+  async deleteExpense(id: number) { await wait(); myPlanId(); db.expenses.splice(db.expenses.findIndex((k) => k.id === id), 1); },
 };
