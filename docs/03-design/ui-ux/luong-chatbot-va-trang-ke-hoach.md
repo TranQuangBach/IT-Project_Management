@@ -85,3 +85,4 @@ Thứ tự trên trang, từ trên xuống, theo Figma màn hình "05 · Tổng 
 - **Mobile**: sidebar thành thanh điều hướng dưới đáy (Tổng quan, Công việc, Khách mời, Khác); các thẻ xếp thành 1 cột.
 - **Chưa có kế hoạch**: mọi trang `/app/*` chuyển về `/khoi-tao` để tạo kế hoạch trước (AC01: mỗi tài khoản 1 kế hoạch).
 - **Đếm ngược**: tính theo ngày, không theo giờ; đã qua ngày cưới thì hiện 0 (AC02).
+
