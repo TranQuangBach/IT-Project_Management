@@ -1,5 +1,5 @@
 // Dữ liệu mẫu (giống Figma) — dùng khi VITE_USE_MOCK=true để chạy giao diện khi backend chưa xong.
-import type { BudgetCategory, Expense, Guest, Plan, Table, Task, User, Vendor, VendorCategory } from '../../types';
+import type { BudgetCategory, ChatMessage, Expense, Guest, Plan, Table, Task, User, Vendor, VendorCategory } from '../../types';
 
 export const users: (User & { password: string })[] = [
   { id: 1, fullName: 'Nguyễn Thảo Linh', email: 'linh.nguyen@example.com', role: 'couple', status: 'active', password: 'linh1234' },
@@ -155,3 +155,17 @@ export const expenses: Expense[] = [
   { id: 6, name: 'Thiệp, quà & phụ kiện', categoryId: 4, date: '2026-11-25', amount: 12_000_000 },
 ];
 
+export const messages: Record<number, ChatMessage[]> = {
+  1: [
+    { id: 'm1', role: 'user', content: 'Với ngân sách 300 triệu và 240 khách, mình nên phân bổ chi phí thế nào để không bị vượt?', createdAt: '2026-11-30T09:41:00' },
+    {
+      id: 'm2', role: 'assistant', createdAt: '2026-11-30T09:41:00',
+      content:
+        'Linh ơi, mình gợi ý ưu tiên ngân sách cho trải nghiệm của hai bạn và khách mời. Với 300 triệu, bạn có thể tham khảo:\n\n' +
+        '| Hạng mục | Tỉ lệ | Số tiền |\n|---|---|---|\n' +
+        '| Nhà hàng & tiệc cưới | 60% | 180.000.000 ₫ |\n| Hoa & trang trí | 18% | 54.000.000 ₫ |\n' +
+        '| Trang phục & làm đẹp | 14% | 42.000.000 ₫ |\n| Thiệp, quà & các chi phí khác | 8% | 24.000.000 ₫ |\n\n' +
+        'Bạn đã chi 186 triệu, còn 114 triệu. Trước khi chốt khoản mới, hãy đối chiếu phần ngân sách còn lại của từng danh mục nhé.',
+    },
+  ],
+};

@@ -93,3 +93,10 @@ export interface Expense {
   amount: number;
   note?: string;
 }
+
+export interface ChatMessage {
+  id: number | string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}

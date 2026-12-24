@@ -7,3 +7,4 @@ export { taskService, type TaskInput } from './taskService';
 export { guestService, tableService } from './guestService';
 export { vendorService } from './vendorService';
 export { budgetService } from './budgetService';
+export { aiService } from './aiService';
