@@ -2,7 +2,7 @@
 // Mọi hàm đều async + có độ trễ nhỏ để thấy được trạng thái "đang tải".
 import * as db from './data';
 import { ApiError, safeStorage } from '../http';
-import type { AuthResult, Plan, Role, Task, User } from '../../types';
+import type { AuthResult, Guest, Plan, Role, Table, Task, User } from '../../types';
 
 export const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 export const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -114,5 +114,32 @@ export const mockAuth = {
     if (next === current) throw new ApiError('Mật khẩu mới phải khác mật khẩu hiện tại.', 400);
     u.password = next;
     return { token: 'mock-token-' + u.id };
+  },
+};
+
+// Khách mời & bàn tiệc — chép từ mock của bản WedMate đầy đủ; chỉ dùng được khi đã có kế hoạch cưới (myPlanId)
+export const mockGuest = {
+  async listGuests() { await wait(); myPlanId(); return clone(db.guests) as Guest[]; },
+  async createGuest(g: Omit<Guest, 'id' | 'tableId'>) {
+    await wait(); myPlanId(); const x = { ...g, id: newId(), tableId: null }; db.guests.unshift(x); return x;
+  },
+  async updateGuest(id: number, g: Partial<Guest>) {
+    await wait(150); myPlanId(); const x = db.guests.find((k) => k.id === id)!;
+    Object.assign(x, g);
+    if (x.rsvp !== 'confirmed') x.tableId = null;
+    return clone(x);
+  },
+  async deleteGuest(id: number) { await wait(); myPlanId(); db.guests.splice(db.guests.findIndex((k) => k.id === id), 1); },
+  async importGuests(rows: Omit<Guest, 'id' | 'tableId'>[]) {
+    await wait(500); myPlanId();
+    const valid = rows.filter((r) => r.fullName?.trim());
+    valid.forEach((r) => db.guests.unshift({ ...r, id: newId(), tableId: null }));
+    return { count: valid.length, skipped: rows.length - valid.length };
+  },
+  async listTables() { await wait(); myPlanId(); return clone(db.tables) as Table[]; },
+  async createTable(t: Omit<Table, 'id'>) { await wait(); myPlanId(); const x = { ...t, id: newId() }; db.tables.push(x); return x; },
+  async deleteTable(id: number) {
+    await wait(); myPlanId(); db.guests.forEach((g) => { if (g.tableId === id) g.tableId = null; });
+    db.tables.splice(db.tables.findIndex((t) => t.id === id), 1);
   },
 };

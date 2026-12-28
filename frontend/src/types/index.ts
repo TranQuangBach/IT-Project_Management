@@ -35,3 +35,22 @@ export interface AuthResult {
   token: string;
   user: User;
 }
+
+export type GuestGroup = 'Nhà trai' | 'Nhà gái' | 'Bạn bè';
+export type Rsvp = 'pending' | 'confirmed' | 'declined';
+export interface Guest {
+  id: number;
+  fullName: string;
+  phone: string;
+  group: GuestGroup;
+  companions: number;
+  rsvp: Rsvp;
+  tableId: number | null;
+}
+
+export interface Table {
+  id: number;
+  number: number;
+  label: string;
+  capacity: number;
+}
