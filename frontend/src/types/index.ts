@@ -78,3 +78,18 @@ export interface Vendor {
   image?: string;
   packages?: { name: string; price: string }[];
 }
+
+export interface BudgetCategory {
+  id: number;
+  name: string;
+  planned: number; // dự toán riêng của danh mục (0 = chưa đặt)
+}
+
+export interface Expense {
+  id: number;
+  name: string;
+  categoryId: number;
+  date: string;
+  amount: number;
+  note?: string;
+}
