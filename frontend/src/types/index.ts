@@ -54,3 +54,27 @@ export interface Table {
   label: string;
   capacity: number;
 }
+
+export interface VendorCategory {
+  id: number;
+  name: string;
+  description: string;
+  active: boolean;
+}
+
+export interface Vendor {
+  id: number;
+  name: string;
+  categoryId: number;
+  district: string;
+  priceRange: string;
+  minPrice?: number | null; // server tự tách từ priceRange để lọc theo giá
+  maxPrice?: number | null;
+  phone: string;
+  email: string;
+  address: string;
+  description: string;
+  visible: boolean;
+  image?: string;
+  packages?: { name: string; price: string }[];
+}

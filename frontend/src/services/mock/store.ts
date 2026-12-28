@@ -2,7 +2,7 @@
 // Mọi hàm đều async + có độ trễ nhỏ để thấy được trạng thái "đang tải".
 import * as db from './data';
 import { ApiError, safeStorage } from '../http';
-import type { AuthResult, Guest, Plan, Role, Table, Task, User } from '../../types';
+import type { AuthResult, Guest, Plan, Role, Table, Task, User, Vendor, VendorCategory } from '../../types';
 
 export const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 export const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -141,5 +141,22 @@ export const mockGuest = {
   async deleteTable(id: number) {
     await wait(); myPlanId(); db.guests.forEach((g) => { if (g.tableId === id) g.tableId = null; });
     db.tables.splice(db.tables.findIndex((t) => t.id === id), 1);
+  },
+};
+
+// Nhà cung cấp — chép từ mock của bản WedMate đầy đủ; chỉ dùng được khi đã có kế hoạch cưới (myPlanId)
+export const mockVendor = {
+  async listVendorCategories() { await wait(); myPlanId(); return clone(db.vendorCategories) as VendorCategory[]; },
+  async listVendors(all = false) { await wait(); myPlanId(); return clone(all ? db.vendors : db.vendors.filter((v) => v.visible)) as Vendor[]; },
+  async getVendor(id: number) {
+    await wait(); myPlanId(); const v = db.vendors.find((x) => x.id === id);
+    if (!v || !v.visible) throw new ApiError('Thông tin không còn hiển thị', 404);
+    return clone(v);
+  },
+  async savedVendorIds() { await wait(100); myPlanId(); return [...db.savedVendorIds]; },
+  async toggleSaveVendor(id: number) {
+    await wait(150); myPlanId();
+    if (db.savedVendorIds.has(id)) db.savedVendorIds.delete(id); else db.savedVendorIds.add(id);
+    return db.savedVendorIds.has(id);
   },
 };

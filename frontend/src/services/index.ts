@@ -5,3 +5,4 @@ export { authService } from './authService';
 export { planService, type PlanInput } from './planService';
 export { taskService, type TaskInput } from './taskService';
 export { guestService, tableService } from './guestService';
+export { vendorService } from './vendorService';
