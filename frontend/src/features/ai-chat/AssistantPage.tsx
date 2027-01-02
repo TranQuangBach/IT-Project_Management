@@ -17,7 +17,8 @@ export default function AssistantPage() {
 
   const load = () => aiService.conversations().then((c) => { setList(c); return c; });
   useEffect(() => {
-    load().then((c) => setActive((a) => a ?? c[0]?.id ?? null)).catch(() => {});
+    load().then((c) => setActive((a) => a ?? c[0]?.id ?? null))
+      .catch(() => toast('Chưa tải được danh sách trò chuyện.', 'error'));
     guestService.list().then((g) => setGuestCount(g.length)).catch(() => {});
   }, []);
 

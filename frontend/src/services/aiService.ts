@@ -11,4 +11,7 @@ export const aiService = {
     USE_MOCK
       ? mock.sendMessage(conversationId, message)
       : post<{ conversationId: number; message: ChatMessage }>('/ai/chat', { conversationId, message }),
+  /** Hạn mức token AI trong ngày của tài khoản */
+  quota: () =>
+    USE_MOCK ? Promise.resolve({ used: 0, limit: 0, remaining: 1 }) : get<{ used: number; limit: number; remaining: number }>('/ai/quota'),
 };

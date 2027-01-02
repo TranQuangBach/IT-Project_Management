@@ -1,14 +1,16 @@
-// Khung trò chuyện với WedMate AI (BKHNK-183, câu hỏi nhanh & lịch sử: BKHNK-184) — dùng chung cho trang "Trợ lý AI" và cửa sổ nổi.
+// Khung trò chuyện với WedMate AI (BKHNK-183 → 185) — dùng chung cho trang "Trợ lý AI" và cửa sổ nổi.
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, MoreHorizontal, Sparkles, Trash2 } from 'lucide-react';
 import { Markdown } from '../../components/ui/Markdown';
 import { useToast } from '../../components/ui/Toast';
 import { useAuth } from '../../context/AuthContext';
 import { aiService } from '../../services';
+import { ApiError } from '../../services/http';
 import type { ChatMessage } from '../../types';
 import { cn, formatDate, formatMillions } from '../../utils/format';
 
 const MAX_MESSAGE = 2000; // giống giới hạn của API /ai/chat
+const AI_DOWN = 'AI đang tạm gián đoạn.';
 const QUICK = ['Cách tiết kiệm chi phí?', 'Lập checklist tháng này'];
 /** Gợi ý khi cuộc trò chuyện còn trống: chữ trên nút -> câu hỏi gửi đi */
 const STARTERS = [{ label: 'Gợi ý ngân sách', text: 'Gợi ý phân bổ ngân sách cưới cho mình' }, ...QUICK.map((q) => ({ label: q, text: q }))];
@@ -25,7 +27,10 @@ export function ChatPanel({
   const { plan, user } = useAuth();
   const toast = useToast();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
   const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState<{ content: string; message: string } | null>(null);
+  const [outOfQuota, setOutOfQuota] = useState(''); // hết hạn mức hỏi AI trong ngày (server trả 429)
   const [input, setInput] = useState('');
   const [menu, setMenu] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
@@ -33,16 +38,27 @@ export function ChatPanel({
 
   useEffect(() => {
     cid.current = conversationId;
+    setFailed(null);
     if (!conversationId) { setMessages([]); return; }
-    aiService.messages(conversationId).then(setMessages).catch(() => setMessages([]));
+    setLoadingHistory(true);
+    aiService.messages(conversationId)
+      .then((list) => {
+        setMessages(list);
+        // Tin cuối là câu hỏi chưa có trả lời (lần trước AI lỗi) -> hiện lại nút "Thử lại"
+        const last = list[list.length - 1];
+        if (last?.role === 'user') setFailed({ content: last.content, message: AI_DOWN });
+      })
+      .catch(() => { setMessages([]); toast('Chưa tải được lịch sử trò chuyện.', 'error'); })
+      .finally(() => setLoadingHistory(false));
   }, [conversationId]);
 
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [messages, sending]);
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [messages, sending, failed]);
 
   const send = async (text: string) => {
     const content = text.trim();
-    if (!content || sending) return;
+    if (!content || sending || outOfQuota) return;
     setInput('');
+    setFailed(null);
     setMessages((m) => [...m, { id: 'tmp' + Date.now(), role: 'user', content, createdAt: new Date().toISOString() }]);
     setSending(true);
     try {
@@ -50,9 +66,20 @@ export function ChatPanel({
       if (!cid.current) { cid.current = res.conversationId; onConversationCreated?.(res.conversationId); }
       setMessages((m) => [...m, res.message]);
     } catch (e) {
-      setMessages((m) => m.slice(0, -1));
-      setInput(content);
-      toast(e instanceof Error ? e.message : 'AI đang tạm gián đoạn', 'error');
+      const message = e instanceof Error && e.message ? e.message : AI_DOWN;
+      // 429 có 2 loại: hỏi quá nhanh (đợi rồi thử lại) và hết hạn mức trong ngày (khóa ô nhập)
+      const quota = e instanceof ApiError && e.status === 429 ? await aiService.quota().catch(() => null) : null;
+      if (quota && quota.remaining <= 0) {
+        // Hết hạn mức: server chưa lưu câu hỏi -> trả câu hỏi về ô nhập và khóa gửi
+        setMessages((m) => m.slice(0, -1));
+        setInput(content);
+        setOutOfQuota(message);
+      } else {
+        // Server đã lưu câu hỏi vào cuộc trò chuyện (kể cả cuộc mới) -> giữ conversationId để "Thử lại" không bị trùng
+        const savedId = e instanceof ApiError ? Number(e.data.conversationId) || null : null;
+        if (savedId && !cid.current) { cid.current = savedId; onConversationCreated?.(savedId); }
+        setFailed({ content, message });
+      }
     } finally {
       setSending(false);
     }
@@ -93,13 +120,15 @@ export function ChatPanel({
 
       {/* Tin nhắn */}
       <div className={cn('flex-1 space-y-6 overflow-y-auto px-5 py-6', compact ? 'max-h-[52vh]' : 'max-h-[60vh] lg:max-h-[520px]')} aria-live="polite">
-        {messages.length === 0 && (
+        {loadingHistory && <div className="space-y-3"><div className="skeleton h-4 w-2/3" /><div className="skeleton h-4 w-1/2" /></div>}
+        {!loadingHistory && messages.length === 0 && (
           <div className="py-6">
             <p className="text-[14px] font-semibold text-ink">Mình có thể giúp gì cho {name ?? 'bạn'}?</p>
             <p className="mt-2 text-[11px] leading-relaxed text-muted">Hỏi về checklist, ngân sách, khách mời hoặc cách chọn nhà cung cấp.</p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               {STARTERS.map((s) => (
-                <button key={s.label} onClick={() => send(s.text)} className="rounded-md bg-sage-50 px-3.5 py-2 text-[10px] text-ink-soft hover:bg-sage-100">{s.label}</button>
+                <button key={s.label} disabled={!!outOfQuota} onClick={() => send(s.text)}
+                  className="rounded-md bg-sage-50 px-3.5 py-2 text-[10px] text-ink-soft hover:bg-sage-100 disabled:opacity-50">{s.label}</button>
               ))}
             </div>
           </div>
@@ -117,7 +146,7 @@ export function ChatPanel({
                 <p className="text-[12px] font-semibold text-ink">WedMate AI</p>
                 <div className="mt-2"><Markdown text={m.content} /></div>
                 <p className="mt-2 text-[9px] text-subtle">{time(m.createdAt)} &nbsp;·&nbsp; Nội dung do AI tạo, vui lòng kiểm tra lại thông tin.</p>
-                {idx === messages.length - 1 && !sending && (
+                {idx === messages.length - 1 && !sending && !outOfQuota && (
                   <div className="mt-4 flex flex-wrap gap-2.5">
                     {QUICK.map((q) => (
                       <button key={q} onClick={() => send(q)} className="rounded-md bg-sage-50 px-3.5 py-2 text-[10px] text-ink-soft hover:bg-sage-100">{q}</button>
@@ -128,7 +157,19 @@ export function ChatPanel({
             </div>
           ),
         )}
-        {sending && <p className="flex items-center gap-3 text-[11px] text-muted"><Sparkles size={20} className="text-forest" /> WedMate đang trả lời...</p>}
+        {sending && (
+          <div className="flex items-center gap-3 text-[11px] text-muted" role="status">
+            <Sparkles size={20} className="text-forest" /> WedMate đang suy nghĩ
+            <span className="typing flex gap-1" aria-hidden><span>●</span><span>●</span><span>●</span></span>
+          </div>
+        )}
+        {failed && !sending && (
+          <div className="rounded-lg bg-danger-bg px-4 py-3 text-[11px] text-danger" role="alert">
+            {failed.message} Câu hỏi của bạn vẫn được giữ lại.
+            <button onClick={() => { setMessages((m) => m.slice(0, -1)); send(failed.content); }} className="ml-2 font-semibold underline">Thử lại</button>
+          </div>
+        )}
+        {outOfQuota && <div className="rounded-lg bg-sage-50 px-4 py-3 text-[11px] text-ink-soft" role="alert">{outOfQuota}</div>}
         <div ref={bottom} />
       </div>
 
@@ -142,13 +183,14 @@ export function ChatPanel({
           rows={Math.min(4, input.split('\n').length)}
           maxLength={MAX_MESSAGE}
           readOnly={sending}
+          disabled={!!outOfQuota}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(input); } }}
           placeholder="Hỏi WedMate về kế hoạch cưới của bạn..."
           aria-label="Câu hỏi cho WedMate AI"
           className="flex-1 resize-none bg-transparent py-[9px] text-[12px] leading-[18px] outline-none placeholder:text-[#9aa198]"
         />
-        <button disabled={!input.trim() || sending} className="grid size-[35px] place-items-center rounded-lg bg-forest text-white disabled:opacity-40" aria-label="Gửi">
+        <button disabled={!input.trim() || sending || !!outOfQuota} className="grid size-[35px] place-items-center rounded-lg bg-forest text-white disabled:opacity-40" aria-label="Gửi">
           <ArrowUp size={18} />
         </button>
       </form>
