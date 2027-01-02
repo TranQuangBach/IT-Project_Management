@@ -2,7 +2,7 @@
 // Mọi hàm đều async + có độ trễ nhỏ để thấy được trạng thái "đang tải".
 import * as db from './data';
 import { ApiError, safeStorage } from '../http';
-import type { AuthResult, BudgetCategory, ChatMessage, Expense, Guest, Plan, Role, Table, Task, User, Vendor, VendorCategory } from '../../types';
+import type { AuthResult, BudgetCategory, ChatMessage, Conversation, Expense, Guest, Plan, Role, Table, Task, User, Vendor, VendorCategory } from '../../types';
 
 export const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 export const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -190,12 +190,18 @@ export const mockBudget = {
 
 // Trợ lý AI — chép từ mock của bản WedMate đầy đủ; chỉ dùng được khi đã có kế hoạch cưới (myPlanId)
 export const mockAi = {
+  async listConversations() { await wait(150); myPlanId(); return clone(db.conversations) as Conversation[]; },
+  async deleteConversation(id: number) {
+    await wait(); myPlanId();
+    db.conversations.splice(db.conversations.findIndex((c) => c.id === id), 1); delete db.messages[id];
+  },
   async getMessages(id: number) { await wait(200); myPlanId(); return clone(db.messages[id] ?? []) as ChatMessage[]; },
   async sendMessage(conversationId: number | null, content: string) {
     await wait(1200); myPlanId();
     let cid = conversationId;
     if (!cid) {
       cid = newId();
+      db.conversations.unshift({ id: cid, title: content.slice(0, 40), updatedAt: new Date().toISOString() });
       db.messages[cid] = [];
     }
     const now = new Date().toISOString();

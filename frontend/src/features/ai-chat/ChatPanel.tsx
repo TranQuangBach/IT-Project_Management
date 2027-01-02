@@ -1,6 +1,6 @@
-// Khung trò chuyện với WedMate AI (BKHNK-183) — dùng chung cho trang "Trợ lý AI" và cửa sổ nổi.
+// Khung trò chuyện với WedMate AI (BKHNK-183, câu hỏi nhanh & lịch sử: BKHNK-184) — dùng chung cho trang "Trợ lý AI" và cửa sổ nổi.
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Sparkles } from 'lucide-react';
+import { ArrowUp, MoreHorizontal, Sparkles, Trash2 } from 'lucide-react';
 import { Markdown } from '../../components/ui/Markdown';
 import { useToast } from '../../components/ui/Toast';
 import { useAuth } from '../../context/AuthContext';
@@ -9,12 +9,16 @@ import type { ChatMessage } from '../../types';
 import { cn, formatDate, formatMillions } from '../../utils/format';
 
 const MAX_MESSAGE = 2000; // giống giới hạn của API /ai/chat
+const QUICK = ['Cách tiết kiệm chi phí?', 'Lập checklist tháng này'];
+/** Gợi ý khi cuộc trò chuyện còn trống: chữ trên nút -> câu hỏi gửi đi */
+const STARTERS = [{ label: 'Gợi ý ngân sách', text: 'Gợi ý phân bổ ngân sách cưới cho mình' }, ...QUICK.map((q) => ({ label: q, text: q }))];
 
 export function ChatPanel({
-  conversationId, onConversationCreated, compact = false, guestCount,
+  conversationId, onConversationCreated, onDelete, compact = false, guestCount,
 }: {
   conversationId: number | null;
   onConversationCreated?: (id: number) => void;
+  onDelete?: () => void;
   compact?: boolean;
   guestCount?: number;
 }) {
@@ -23,6 +27,7 @@ export function ChatPanel({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sending, setSending] = useState(false);
   const [input, setInput] = useState('');
+  const [menu, setMenu] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
   const cid = useRef<number | null>(conversationId);
 
@@ -64,6 +69,18 @@ export function ChatPanel({
           <p className="flex items-center gap-2 text-[17px] font-semibold text-ink"><Sparkles size={18} /> WedMate AI</p>
           <p className="mt-1.5 text-[10px] text-muted">Người bạn đồng hành cho ngày chung đôi</p>
         </div>
+        {onDelete && conversationId && (
+          <div className="relative">
+            <button onClick={() => setMenu((v) => !v)} className="text-muted hover:text-ink" aria-label="Tùy chọn cuộc trò chuyện"><MoreHorizontal size={20} /></button>
+            {menu && (
+              <div className="absolute right-0 top-7 z-10 w-48 rounded-xl border border-line bg-white p-1.5 shadow-lg" onMouseLeave={() => setMenu(false)}>
+                <button onClick={() => { setMenu(false); onDelete(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[12px] text-rose-600 hover:bg-rose-50">
+                  <Trash2 size={14} /> Xóa cuộc trò chuyện
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Ngữ cảnh kế hoạch AI đang dùng */}
@@ -80,9 +97,14 @@ export function ChatPanel({
           <div className="py-6">
             <p className="text-[14px] font-semibold text-ink">Mình có thể giúp gì cho {name ?? 'bạn'}?</p>
             <p className="mt-2 text-[11px] leading-relaxed text-muted">Hỏi về checklist, ngân sách, khách mời hoặc cách chọn nhà cung cấp.</p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              {STARTERS.map((s) => (
+                <button key={s.label} onClick={() => send(s.text)} className="rounded-md bg-sage-50 px-3.5 py-2 text-[10px] text-ink-soft hover:bg-sage-100">{s.label}</button>
+              ))}
+            </div>
           </div>
         )}
-        {messages.map((m) =>
+        {messages.map((m, idx) =>
           m.role === 'user' ? (
             <div key={m.id} className="flex flex-col items-end">
               <div className="max-w-[85%] whitespace-pre-line break-words rounded-xl bg-sage-100 px-4 py-3.5 text-[12px] leading-relaxed text-ink-soft sm:max-w-[70%]">{m.content}</div>
@@ -95,6 +117,13 @@ export function ChatPanel({
                 <p className="text-[12px] font-semibold text-ink">WedMate AI</p>
                 <div className="mt-2"><Markdown text={m.content} /></div>
                 <p className="mt-2 text-[9px] text-subtle">{time(m.createdAt)} &nbsp;·&nbsp; Nội dung do AI tạo, vui lòng kiểm tra lại thông tin.</p>
+                {idx === messages.length - 1 && !sending && (
+                  <div className="mt-4 flex flex-wrap gap-2.5">
+                    {QUICK.map((q) => (
+                      <button key={q} onClick={() => send(q)} className="rounded-md bg-sage-50 px-3.5 py-2 text-[10px] text-ink-soft hover:bg-sage-100">{q}</button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           ),

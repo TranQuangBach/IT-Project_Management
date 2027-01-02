@@ -100,3 +100,10 @@ export interface ChatMessage {
   content: string;
   createdAt: string;
 }
+
+export interface Conversation {
+  id: number;
+  title: string;
+  subtitle?: string;
+  updatedAt: string;
+}

@@ -1,5 +1,5 @@
 // Dữ liệu mẫu (giống Figma) — dùng khi VITE_USE_MOCK=true để chạy giao diện khi backend chưa xong.
-import type { BudgetCategory, ChatMessage, Expense, Guest, Plan, Table, Task, User, Vendor, VendorCategory } from '../../types';
+import type { BudgetCategory, ChatMessage, Conversation, Expense, Guest, Plan, Table, Task, User, Vendor, VendorCategory } from '../../types';
 
 export const users: (User & { password: string })[] = [
   { id: 1, fullName: 'Nguyễn Thảo Linh', email: 'linh.nguyen@example.com', role: 'couple', status: 'active', password: 'linh1234' },
@@ -153,6 +153,14 @@ export const expenses: Expense[] = [
   { id: 4, name: 'Hoa tươi & backdrop', categoryId: 2, date: '2026-11-23', amount: 28_000_000 },
   { id: 5, name: 'Váy cưới & vest', categoryId: 3, date: '2026-11-19', amount: 20_000_000 },
   { id: 6, name: 'Thiệp, quà & phụ kiện', categoryId: 4, date: '2026-11-25', amount: 12_000_000 },
+];
+
+export const conversations: Conversation[] = [
+  { id: 1, title: 'Phân bổ ngân sách cưới', subtitle: '300 triệu cho 240 khách', updatedAt: new Date().toISOString() },
+  { id: 2, title: 'Lên lịch gửi thiệp mời', updatedAt: new Date().toISOString() },
+  { id: 3, title: 'Lưu ý khi chọn nhà hàng', updatedAt: new Date().toISOString() },
+  { id: 4, title: 'Checklist trước ngày cưới', updatedAt: '2026-11-20T10:00:00Z' },
+  { id: 5, title: 'Xu hướng trang trí 2027', updatedAt: '2026-11-18T10:00:00Z' },
 ];
 
 export const messages: Record<number, ChatMessage[]> = {
