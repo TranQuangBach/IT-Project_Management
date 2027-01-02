@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import AssistantPage from '../features/ai-chat/AssistantPage';
 import LoginPage from '../features/auth/LoginPage';
 import ProfilePage from '../features/auth/ProfilePage';
 import RegisterPage from '../features/auth/RegisterPage';
@@ -42,7 +43,7 @@ export default function AppRoutes() {
         <Route path="ngan-sach" element={<BudgetPage />} />
         <Route path="nha-cung-cap" element={<Vendors />} />
         <Route path="nha-cung-cap/:id" element={<VendorDetail />} />
-        <Route path="tro-ly-ai" element={<Todo title="Trợ lý AI" task="BKHNK-183" />} />
+        <Route path="tro-ly-ai" element={<AssistantPage />} />
         <Route path="ho-so" element={<ProfilePage />} />
         <Route path="ho-so/:tab" element={<ProfilePage />} />
       </Route>

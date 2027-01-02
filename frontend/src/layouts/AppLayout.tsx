@@ -9,6 +9,7 @@ import { ConfirmDialog, Logo } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { taskService } from '../services';
 import { cn, formatDate, formatLongDate } from '../utils/format';
+import { AIWidget } from '../features/ai-chat/AIWidget';
 import { coupleName, daysLeftOf } from '../features/wedding-plan/countdown';
 import { PATHS } from '../routes/paths';
 
@@ -161,6 +162,9 @@ export function AppLayout({ admin = false }: { admin?: boolean }) {
           <LogOut size={18} /> Đăng xuất
         </button>
       } />
+
+      {/* Trợ lý AI dạng cửa sổ nổi (BKHNK-183), ẩn ở trang Trợ lý AI vì đã có khung chat lớn */}
+      {!admin && !pathname.startsWith(PATHS.assistant) && <AIWidget />}
 
       <ConfirmDialog
         open={confirmLogout}

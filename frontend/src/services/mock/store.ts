@@ -2,7 +2,7 @@
 // Mọi hàm đều async + có độ trễ nhỏ để thấy được trạng thái "đang tải".
 import * as db from './data';
 import { ApiError, safeStorage } from '../http';
-import type { AuthResult, BudgetCategory, Expense, Guest, Plan, Role, Table, Task, User, Vendor, VendorCategory } from '../../types';
+import type { AuthResult, BudgetCategory, ChatMessage, Expense, Guest, Plan, Role, Table, Task, User, Vendor, VendorCategory } from '../../types';
 
 export const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 export const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -187,3 +187,36 @@ export const mockBudget = {
   },
   async deleteExpense(id: number) { await wait(); myPlanId(); db.expenses.splice(db.expenses.findIndex((k) => k.id === id), 1); },
 };
+
+// Trợ lý AI — chép từ mock của bản WedMate đầy đủ; chỉ dùng được khi đã có kế hoạch cưới (myPlanId)
+export const mockAi = {
+  async getMessages(id: number) { await wait(200); myPlanId(); return clone(db.messages[id] ?? []) as ChatMessage[]; },
+  async sendMessage(conversationId: number | null, content: string) {
+    await wait(1200); myPlanId();
+    let cid = conversationId;
+    if (!cid) {
+      cid = newId();
+      db.messages[cid] = [];
+    }
+    const now = new Date().toISOString();
+    const userMsg: ChatMessage = { id: newId(), role: 'user', content, createdAt: now };
+    const reply: ChatMessage = { id: newId(), role: 'assistant', content: mockReply(content), createdAt: now };
+    db.messages[cid].push(userMsg, reply);
+    return { conversationId: cid, message: reply };
+  },
+};
+
+// Câu trả lời giả lập — khi chạy backend thật, Gemini sẽ trả lời.
+function mockReply(q: string): string {
+  const t = q.toLowerCase();
+  const spent = db.expenses.reduce((s, e) => s + e.amount, 0);
+  const budget = db.plans[me().id]?.budget ?? 0;
+  const fm = (n: number) => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
+  if (t.includes('tiết kiệm'))
+    return 'Một vài cách tiết kiệm mà vẫn trọn vẹn:\n\n- **Chọn ngày thường** thay vì cuối tuần, nhiều nhà hàng giảm 10–15%.\n- **Gộp gói** trang trí và hoa cùng một bên để được giá tốt hơn.\n- **Thiệp điện tử** cho bạn bè, chỉ in thiệp giấy cho người lớn.\n- Chốt số bàn sau khi có **RSVP**, tránh đặt dư bàn.';
+  if (t.includes('checklist'))
+    return 'Checklist gợi ý cho tháng này:\n\n1. Chốt thực đơn và số bàn với nhà hàng\n2. Gửi thiệp mời đợt 1 và nhắc khách phản hồi\n3. Thử váy cưới lần 2\n4. Xác nhận concept trang trí\n5. Đặt lịch makeup thử';
+  if (t.includes('ngân sách') || t.includes('chi phí'))
+    return `Hiện bạn đã chi **${fm(spent)}** trên tổng **${fm(budget)}**, còn lại **${fm(budget - spent)}**.\n\nGợi ý giữ tỉ lệ: nhà hàng ~60%, trang trí ~18%, trang phục ~14%, chi phí khác ~8%.`;
+  return 'Mình là WedMate AI (đang chạy chế độ dữ liệu mẫu). Khi kết nối backend và Gemini, mình sẽ trả lời dựa trên kế hoạch thật của hai bạn nhé!';
+}
